@@ -1,0 +1,14 @@
+GET /api/calcul
+
+param(
+    [int]$Nombre1,
+    [int]$Nombre2
+)
+
+$Resultat = $Nombre1 + $Nombre2
+
+@{
+    Nombre1  = $Nombre1
+    Nombre2  = $Nombre2
+    Resultat = $Resultat
+}

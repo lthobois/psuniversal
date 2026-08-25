@@ -1,0 +1,399 @@
+<#
+    PowerShell Universal - Application de démonstration
+    Compatible avec PowerShell Universal v5
+
+    À coller dans :
+    Apps > Create New App > Edit
+#>
+
+#region Page d'accueil
+
+$PageAccueil = New-UDPage `
+    -Name 'Tableau de bord' `
+    -Url '/accueil' `
+    -Icon (New-UDIcon -Icon 'Gauge') `
+    -Content {
+
+        New-UDTypography `
+            -Text 'Console de supervision' `
+            -Variant h3
+
+        New-UDTypography `
+            -Text "Serveur : $env:COMPUTERNAME"
+
+        New-UDButton `
+            -Text 'Actualiser les données' `
+            -Icon (New-UDIcon -Icon 'Refresh') `
+            -Variant contained `
+            -OnClick {
+                Sync-UDElement -Id 'ZoneSupervision'
+
+                Show-UDToast `
+                    -Message 'Les données ont été actualisées.' `
+                    -Duration 3000
+            }
+
+        New-UDDynamic -Id 'ZoneSupervision' -Content {
+
+            # Collecte des informations à chaque actualisation
+            $Processus = @(Get-Process -ErrorAction SilentlyContinue)
+            $Services  = @(Get-Service -ErrorAction SilentlyContinue)
+
+            $ServicesActifs = @(
+                $Services | Where-Object Status -eq 'Running'
+            ).Count
+
+            $ServicesArretes = @(
+                $Services | Where-Object Status -eq 'Stopped'
+            ).Count
+
+            $UtilisationMemoire = [math]::Round(
+                (
+                    $Processus |
+                    Measure-Object -Property WorkingSet64 -Sum
+                ).Sum / 1GB,
+                2
+            )
+
+            # Cartes d'indicateurs
+            New-UDGrid -Container -Spacing 3 -Content {
+
+                New-UDGrid -Item -ExtraSmallSize 12 -MediumSize 3 -Content {
+                    New-UDCard -Title 'Processus' -Content {
+                        New-UDTypography `
+                            -Text $Processus.Count `
+                            -Variant h3
+
+                        New-UDTypography `
+                            -Text 'Processus détectés'
+                    }
+                }
+
+                New-UDGrid -Item -ExtraSmallSize 12 -MediumSize 3 -Content {
+                    New-UDCard -Title 'Services actifs' -Content {
+                        New-UDTypography `
+                            -Text $ServicesActifs `
+                            -Variant h3
+
+                        New-UDTypography `
+                            -Text 'Services en fonctionnement'
+                    }
+                }
+
+                New-UDGrid -Item -ExtraSmallSize 12 -MediumSize 3 -Content {
+                    New-UDCard -Title 'Services arrêtés' -Content {
+                        New-UDTypography `
+                            -Text $ServicesArretes `
+                            -Variant h3
+
+                        New-UDTypography `
+                            -Text 'Services actuellement arrêtés'
+                    }
+                }
+
+                New-UDGrid -Item -ExtraSmallSize 12 -MediumSize 3 -Content {
+                    New-UDCard -Title 'Mémoire des processus' -Content {
+                        New-UDTypography `
+                            -Text "$UtilisationMemoire Go" `
+                            -Variant h3
+
+                        New-UDTypography `
+                            -Text 'Mémoire cumulée'
+                    }
+                }
+            }
+
+            New-UDAlert `
+                -Severity info `
+                -Text "Dernière actualisation : $(Get-Date -Format 'dd/MM/yyyy à HH:mm:ss')"
+
+            # Tableau des processus les plus consommateurs
+            $PrincipauxProcessus = $Processus |
+                Sort-Object -Property WorkingSet64 -Descending |
+                Select-Object -First 10 |
+                Select-Object @(
+                    @{
+                        Name       = 'Nom'
+                        Expression = { $_.ProcessName }
+                    }
+                    @{
+                        Name       = 'PID'
+                        Expression = { $_.Id }
+                    }
+                    @{
+                        Name       = 'Processeur (s)'
+                        Expression = {
+                            if ($null -eq $_.CPU) {
+                                0
+                            }
+                            else {
+                                [math]::Round($_.CPU, 2)
+                            }
+                        }
+                    }
+                    @{
+                        Name       = 'Mémoire (Mo)'
+                        Expression = {
+                            [math]::Round($_.WorkingSet64 / 1MB, 2)
+                        }
+                    }
+                )
+
+            New-UDTable `
+                -Title 'Processus consommant le plus de mémoire' `
+                -Data $PrincipauxProcessus `
+                -ShowSearch `
+                -ShowPagination `
+                -PageSize 5
+        }
+    }
+
+#endregion
+
+#region Page Services
+
+$PageServices = New-UDPage `
+    -Name 'Services' `
+    -Url '/services' `
+    -Icon (New-UDIcon -Icon 'Gears') `
+    -Content {
+
+        New-UDTypography `
+            -Text 'Explorateur de services' `
+            -Variant h3
+
+        New-UDTypography `
+            -Text 'Cette page expose les services accessibles depuis le compte exécutant PowerShell Universal.'
+
+        New-UDButton `
+            -Text 'Recharger' `
+            -Icon (New-UDIcon -Icon 'Refresh') `
+            -OnClick {
+                Sync-UDElement -Id 'TableServices'
+            }
+
+        New-UDDynamic -Id 'TableServices' -Content {
+
+            $ListeServices = Get-Service -ErrorAction SilentlyContinue |
+                Sort-Object -Property DisplayName |
+                Select-Object @(
+                    @{
+                        Name       = 'Nom'
+                        Expression = { $_.Name }
+                    }
+                    @{
+                        Name       = 'Description'
+                        Expression = { $_.DisplayName }
+                    }
+                    @{
+                        Name       = 'État'
+                        Expression = {
+                            switch ($_.Status) {
+                                'Running' { 'En fonctionnement' }
+                                'Stopped' { 'Arrêté' }
+                                default   { $_.Status.ToString() }
+                            }
+                        }
+                    }
+                    @{
+                        Name       = 'Type de démarrage'
+                        Expression = { $_.StartType }
+                    }
+                )
+
+            New-UDTable `
+                -Title 'Services du serveur' `
+                -Data $ListeServices `
+                -ShowSearch `
+                -ShowPagination `
+                -PageSize 10 `
+                -ShowExport
+        }
+    }
+
+#endregion
+
+#region Page formulaire
+
+$PageOutils = New-UDPage `
+    -Name 'Outils' `
+    -Url '/outils' `
+    -Icon (New-UDIcon -Icon 'Toolbox') `
+    -Content {
+
+        New-UDTypography `
+            -Text 'Outil interactif' `
+            -Variant h3
+
+        New-UDTypography `
+            -Text 'Le formulaire appelle directement du code PowerShell côté serveur.'
+
+        New-UDGrid -Container -Spacing 3 -Content {
+
+            New-UDGrid -Item -ExtraSmallSize 12 -MediumSize 7 -Content {
+
+                New-UDCard -Title 'Tester une machine' -Content {
+
+                    New-UDForm -Content {
+
+                        New-UDTextbox `
+                            -Id 'ComputerName' `
+                            -Label 'Nom ou adresse de la machine' `
+                            -Placeholder 'localhost'
+
+                        New-UDCheckbox `
+                            -Id 'TestConnection' `
+                            -Label 'Tester la connexion réseau'
+
+                    } -OnSubmit {
+
+                        $NomMachine = $EventData.ComputerName
+
+                        if ([string]::IsNullOrWhiteSpace($NomMachine)) {
+                            Show-UDToast `
+                                -Message 'Saisissez un nom de machine.' `
+                                -Severity warning
+
+                            return
+                        }
+
+                        if ($EventData.TestConnection) {
+                            $Accessible = Test-Connection `
+                                -ComputerName $NomMachine `
+                                -Count 1 `
+                                -Quiet `
+                                -ErrorAction SilentlyContinue
+                        }
+                        else {
+                            $Accessible = $true
+                        }
+
+                        $Session:DerniereMachine = $NomMachine
+                        $Session:DernierResultat = $Accessible
+
+                        Sync-UDElement -Id 'ResultatTest'
+
+                        if ($Accessible) {
+                            Show-UDToast `
+                                -Message "$NomMachine est accessible." `
+                                -Severity success
+                        }
+                        else {
+                            Show-UDToast `
+                                -Message "$NomMachine ne répond pas." `
+                                -Severity error
+                        }
+                    }
+                }
+            }
+
+            New-UDGrid -Item -ExtraSmallSize 12 -MediumSize 5 -Content {
+
+                New-UDCard -Title 'Résultat' -Content {
+
+                    New-UDDynamic -Id 'ResultatTest' -Content {
+
+                        if ([string]::IsNullOrWhiteSpace(
+                            $Session:DerniereMachine
+                        )) {
+                            New-UDAlert `
+                                -Severity info `
+                                -Text 'Aucun test effectué pendant cette session.'
+                        }
+                        elseif ($Session:DernierResultat) {
+                            New-UDAlert `
+                                -Severity success `
+                                -Text "$($Session:DerniereMachine) est accessible."
+                        }
+                        else {
+                            New-UDAlert `
+                                -Severity error `
+                                -Text "$($Session:DerniereMachine) est inaccessible."
+                        }
+                    }
+                }
+            }
+        }
+
+        New-UDButton `
+            -Text 'Afficher les informations de session' `
+            -Variant outlined `
+            -OnClick {
+
+                Show-UDModal -Header {
+                    New-UDTypography `
+                        -Text 'Session utilisateur' `
+                        -Variant h5
+                } -Content {
+
+                    New-UDTypography `
+                        -Text "Utilisateur : $User"
+
+                    New-UDTypography `
+                        -Text "Serveur : $env:COMPUTERNAME"
+
+                    New-UDTypography `
+                        -Text "PowerShell : $($PSVersionTable.PSVersion)"
+
+                    New-UDTypography `
+                        -Text "Date : $(Get-Date -Format 'dd/MM/yyyy HH:mm:ss')"
+
+                } -Footer {
+
+                    New-UDButton `
+                        -Text 'Fermer' `
+                        -OnClick {
+                            Hide-UDModal
+                        }
+                }
+            }
+    }
+
+#endregion
+
+#region Page À propos
+
+$PageAPropos = New-UDPage `
+    -Name 'À propos' `
+    -Url '/a-propos' `
+    -Icon (New-UDIcon -Icon 'CircleInfo') `
+    -Content {
+
+        New-UDTypography `
+            -Text 'Application de démonstration' `
+            -Variant h3
+
+        New-UDAlert `
+            -Severity success `
+            -Text 'Cette application fonctionne sans module PowerShell supplémentaire.'
+
+        New-UDCard -Title 'Fonctionnalités présentées' -Content {
+
+            New-UDList -Content {
+
+                New-UDListItem -Label 'Navigation entre plusieurs pages'
+                New-UDListItem -Label 'Mise en page responsive'
+                New-UDListItem -Label 'Exécution de commandes PowerShell'
+                New-UDListItem -Label 'Tableaux, recherche et export'
+                New-UDListItem -Label 'Formulaires interactifs'
+                New-UDListItem -Label 'État propre à chaque session'
+                New-UDListItem -Label 'Notifications et fenêtres modales'
+                New-UDListItem -Label 'Actualisation dynamique des données'
+            }
+        }
+    }
+
+#endregion
+
+#region Création de l'application
+
+New-UDApp `
+    -Title 'PowerShell Universal Showcase' `
+    -Pages @(
+        $PageAccueil
+        $PageServices
+        $PageOutils
+        $PageAPropos
+    )
+
+#endregion

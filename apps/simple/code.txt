@@ -1,0 +1,58 @@
+New-UDApp -Title 'Supervision des services' -Content {
+
+    New-UDTypography `
+        -Text 'Services Windows' `
+        -Variant h3
+
+    New-UDTypography `
+        -Text "Serveur : $env:COMPUTERNAME — Dernière ouverture : $(Get-Date -Format 'dd/MM/yyyy HH:mm:ss')"
+
+    New-UDButton `
+        -Text 'Actualiser' `
+        -Icon (New-UDIcon -Icon 'Refresh') `
+        -OnClick {
+            Sync-UDElement -Id 'ListeServices'
+
+            Show-UDToast `
+                -Message 'La liste des services a été actualisée.' `
+                -Duration 3000
+        }
+
+    New-UDDynamic -Id 'ListeServices' -Content {
+
+        $Services = Get-Service |
+            Sort-Object -Property Status, DisplayName |
+            Select-Object @(
+                @{
+                    Name       = 'Nom'
+                    Expression = { $_.Name }
+                }
+                @{
+                    Name       = 'Nom complet'
+                    Expression = { $_.DisplayName }
+                }
+                @{
+                    Name       = 'État'
+                    Expression = {
+                        if ($_.Status -eq 'Running') {
+                            'En fonctionnement'
+                        }
+                        else {
+                            $_.Status.ToString()
+                        }
+                    }
+                }
+                @{
+                    Name       = 'Démarrage'
+                    Expression = { $_.StartType }
+                }
+            )
+
+        New-UDTable `
+            -Title 'Liste des services' `
+            -Data $Services `
+            -ShowSearch `
+            -ShowPagination `
+            -PageSize 10
+    }
+}
