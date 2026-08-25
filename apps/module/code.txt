@@ -1,0 +1,21 @@
+Import-Module MyCompany.Infrastructure
+
+New-UDApp -Title 'Infrastructure' -Content {
+
+    New-UDTypography -Text 'Serveurs' -Variant h4
+
+    New-UDDynamic -Content {
+
+        $Servers = Get-CompanyServer
+
+        New-UDTable `
+            -Data $Servers `
+            -Title 'Serveurs de l''entreprise' `
+            -Columns @(
+                New-UDTableColumn -Property Name   -Title 'Serveur'
+                New-UDTableColumn -Property Role   -Title 'Rôle'
+                New-UDTableColumn -Property OS     -Title 'Système'
+                New-UDTableColumn -Property Status -Title 'État'
+            )
+    }
+}
