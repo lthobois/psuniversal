@@ -1,0 +1,300 @@
+New-UDApp -Title "Démo traitement temps réel" -Content {
+
+    New-UDTypography `
+        -Text "Traitement avec progression et logs" `
+        -Variant h4
+
+    New-UDTypography `
+        -Text "Cet exemple simule plusieurs étapes de traitement côté serveur."
+
+    New-UDDivider
+
+    # Barre de progression
+    New-UDTypography -Text "Progression" -Variant h6
+
+    New-UDProgress `
+        -Id "Progression" `
+        -PercentComplete 0
+
+    New-UDElement `
+        -Tag "div" `
+        -Id "ProgressText" `
+        -Content {
+            "En attente..."
+        }
+
+    New-UDDivider
+
+    # Bouton de lancement
+    New-UDButton `
+        -Text "Démarrer le traitement" `
+        -Variant contained `
+        -OnClick {
+
+            try {
+
+                #
+                # Réinitialisation
+                #
+
+                Clear-UDElement -Id "LogContainer"
+
+                Set-UDElement `
+                    -Id "ProgressText" `
+                    -Content {
+                        "Démarrage..."
+                    }
+
+                Set-UDElement `
+                    -Id "Progression" `
+                    -Properties @{
+                        PercentComplete = 0
+                    }
+
+                Show-UDToast `
+                    -Message "Traitement démarré" `
+                    -Duration 2000
+
+                #
+                # Etape 1
+                #
+
+                Add-UDElement `
+                    -ParentId "LogContainer" `
+                    -Content {
+
+                        New-UDElement `
+                            -Tag "div" `
+                            -Content {
+                                "$(Get-Date -Format 'HH:mm:ss') - Démarrage du traitement"
+                            }
+                    }
+
+                Set-UDElement `
+                    -Id "Progression" `
+                    -Properties @{
+                        PercentComplete = 10
+                    }
+
+                Set-UDElement `
+                    -Id "ProgressText" `
+                    -Content {
+                        "10 % - Initialisation"
+                    }
+
+                Start-Sleep -Seconds 2
+
+                #
+                # Etape 2
+                #
+
+                Add-UDElement `
+                    -ParentId "LogContainer" `
+                    -Content {
+
+                        New-UDElement `
+                            -Tag "div" `
+                            -Content {
+                                "$(Get-Date -Format 'HH:mm:ss') - Connexion au serveur..."
+                            }
+                    }
+
+                Set-UDElement `
+                    -Id "Progression" `
+                    -Properties @{
+                        PercentComplete = 30
+                    }
+
+                Set-UDElement `
+                    -Id "ProgressText" `
+                    -Content {
+                        "30 % - Connexion"
+                    }
+
+                Show-UDToast `
+                    -Message "Connexion au serveur..." `
+                    -Duration 1500
+
+                Start-Sleep -Seconds 3
+
+                #
+                # Etape 3
+                #
+
+                Add-UDElement `
+                    -ParentId "LogContainer" `
+                    -Content {
+
+                        New-UDElement `
+                            -Tag "div" `
+                            -Content {
+                                "$(Get-Date -Format 'HH:mm:ss') - Récupération des données..."
+                            }
+                    }
+
+                Set-UDElement `
+                    -Id "Progression" `
+                    -Properties @{
+                        PercentComplete = 50
+                    }
+
+                Set-UDElement `
+                    -Id "ProgressText" `
+                    -Content {
+                        "50 % - Lecture des données"
+                    }
+
+                Start-Sleep -Seconds 3
+
+                #
+                # Etape 4
+                #
+
+                Add-UDElement `
+                    -ParentId "LogContainer" `
+                    -Content {
+
+                        New-UDElement `
+                            -Tag "div" `
+                            -Content {
+                                "$(Get-Date -Format 'HH:mm:ss') - Traitement des données..."
+                            }
+                    }
+
+                Set-UDElement `
+                    -Id "Progression" `
+                    -Properties @{
+                        PercentComplete = 70
+                    }
+
+                Set-UDElement `
+                    -Id "ProgressText" `
+                    -Content {
+                        "70 % - Traitement"
+                    }
+
+                Start-Sleep -Seconds 3
+
+                #
+                # Etape 5
+                #
+
+                Add-UDElement `
+                    -ParentId "LogContainer" `
+                    -Content {
+
+                        New-UDElement `
+                            -Tag "div" `
+                            -Content {
+                                "$(Get-Date -Format 'HH:mm:ss') - Vérification du résultat..."
+                            }
+                    }
+
+                Set-UDElement `
+                    -Id "Progression" `
+                    -Properties @{
+                        PercentComplete = 90
+                    }
+
+                Set-UDElement `
+                    -Id "ProgressText" `
+                    -Content {
+                        "90 % - Vérification"
+                    }
+
+                Start-Sleep -Seconds 2
+
+                #
+                # Fin
+                #
+
+                Add-UDElement `
+                    -ParentId "LogContainer" `
+                    -Content {
+
+                        New-UDElement `
+                            -Tag "div" `
+                            -Content {
+                                "$(Get-Date -Format 'HH:mm:ss') - Traitement terminé avec succès."
+                            }
+                    }
+
+                Set-UDElement `
+                    -Id "Progression" `
+                    -Properties @{
+                        PercentComplete = 100
+                    }
+
+                Set-UDElement `
+                    -Id "ProgressText" `
+                    -Content {
+                        "100 % - Terminé"
+                    }
+
+                Show-UDToast `
+                    -Message "Traitement terminé avec succès." `
+                    -Duration 5000
+            }
+            catch {
+
+                $ErrorMessage = $_.Exception.Message
+
+                Add-UDElement `
+                    -ParentId "LogContainer" `
+                    -Content {
+
+                        New-UDElement `
+                            -Tag "div" `
+                            -Content {
+                                "$(Get-Date -Format 'HH:mm:ss') - ERREUR : $ErrorMessage"
+                            }
+                    }
+
+                Set-UDElement `
+                    -Id "ProgressText" `
+                    -Content {
+                        "Erreur pendant le traitement"
+                    }
+
+                Show-UDToast `
+                    -Message "Erreur : $ErrorMessage" `
+                    -Duration 8000
+            }
+        }
+
+    New-UDDivider
+
+    #
+    # Zone de logs
+    #
+
+    New-UDTypography `
+        -Text "Journal d'exécution" `
+        -Variant h6
+
+    New-UDElement `
+        -Tag "div" `
+        -Id "LogContainer" `
+        -Content {
+
+            New-UDElement `
+                -Tag "div" `
+                -Content {
+                    "En attente du lancement..."
+                }
+
+        } `
+        -Attributes @{
+            style = @{
+                "font-family"      = "Consolas"
+                "background-color" = "#1e1e1e"
+                "color"            = "#d4d4d4"
+                "padding"          = "15px"
+                "margin-top"       = "10px"
+                "min-height"       = "250px"
+                "max-height"       = "400px"
+                "overflow-y"       = "auto"
+                "border-radius"    = "5px"
+            }
+        }
+}
