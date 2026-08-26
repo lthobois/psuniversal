@@ -1,0 +1,3 @@
+Send-PSUEvent `
+    -Hub "DemoHub" `
+    -Data "Bonjour depuis PowerShell Universal !"

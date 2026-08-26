@@ -1,0 +1,9 @@
+Connect-PSUEventHub `
+    -ComputerName "http://localhost:5000" `
+    -Hub "DemoHub" `
+    -ScriptBlock {
+        Write-Host "EVENT RECU !"
+        Write-Host "Machine : $env:COMPUTERNAME"
+        Write-Host "Message : $EventData"
+    }
+
