@@ -1,0 +1,9 @@
+{
+    "Connections": [
+        {
+            "Url": "http://PSU-DEV:5000",
+            "Hub": "DemoHub",
+            "Description": "PSU-DC"
+        }
+    ]
+}
