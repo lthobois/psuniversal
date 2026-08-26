@@ -1,0 +1,12 @@
+param(
+    [Parameter(Mandatory)]
+    [string]$ComputerName,
+
+    [int]$Count = 3
+)
+
+Write-Host "Test de $ComputerName"
+
+Test-Connection `
+    -ComputerName $ComputerName `
+    -Count $Count

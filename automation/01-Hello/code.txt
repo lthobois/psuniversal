@@ -1,0 +1,8 @@
+Write-Host "Début du traitement"
+
+Get-Date
+
+Get-ComputerInfo |
+    Select-Object CsName, WindowsProductName, OsVersion
+
+Write-Host "Fin du traitement"

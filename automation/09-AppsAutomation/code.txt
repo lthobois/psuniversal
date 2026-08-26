@@ -1,0 +1,125 @@
+New-UDApp -Title "Démo Automation" -Content {
+
+    New-UDTypography `
+        -Text "Démo App → Automation" `
+        -Variant h4
+
+    New-UDTypography `
+        -Text "L'App lance un script Automation puis affiche le résultat."
+
+    New-UDDivider
+
+    New-UDTextbox `
+        -Id "txtComputer" `
+        -Label "Ordinateur" `
+        -Value "SRV01"
+
+    New-UDSelect `
+        -Id "selAction" `
+        -Label "Action" `
+        -DefaultValue "Info" `
+        -Option {
+
+            New-UDSelectOption `
+                -Name "Informations" `
+                -Value "Info"
+
+            New-UDSelectOption `
+                -Name "Services" `
+                -Value "Services"
+
+            New-UDSelectOption `
+                -Name "Disques" `
+                -Value "Disques"
+        }
+
+    New-UDButton `
+        -Text "Lancer le traitement" `
+        -OnClick {
+
+            $ComputerName = (Get-UDElement -Id "txtComputer").Value
+            $Action       = (Get-UDElement -Id "selAction").Value
+
+            if ([string]::IsNullOrWhiteSpace($ComputerName)) {
+
+                Show-UDToast `
+                    -Message "Indique un nom d'ordinateur." `
+                    -Duration 4000
+
+                return
+            }
+
+            try {
+
+                Show-UDToast `
+                    -Message "Traitement en cours..." `
+                    -Duration 3000
+
+                $Result = Invoke-PSUScript `
+                    -Name "09-Demo-App.ps1" `
+                    -Integrated `
+                    -Wait `
+                    -Parameters @{
+                        ComputerName = $ComputerName
+                        Action       = $Action
+                    }
+
+                $Session:LastResult = $Result
+                $Session:JobError  = $null
+
+                Sync-UDElement -Id "jobResult"
+            }
+            catch {
+
+                $Session:JobError = $_.Exception.Message
+                $Session:LastResult = $null
+
+                Sync-UDElement -Id "jobResult"
+            }
+        }
+
+    New-UDDivider
+
+    New-UDDynamic `
+        -Id "jobResult" `
+        -Content {
+
+            if ($Session:JobError) {
+
+                New-UDTypography `
+                    -Text "Erreur : $($Session:JobError)" `
+                    -Variant h6
+
+                return
+            }
+
+            if (-not $Session:LastResult) {
+
+                New-UDTypography `
+                    -Text "Aucun traitement exécuté."
+
+                return
+            }
+
+            $Result = $Session:LastResult
+
+            New-UDTypography `
+                -Text "Résultat du traitement" `
+                -Variant h5
+
+            New-UDTypography `
+                -Text "Ordinateur : $($Result.ComputerName)"
+
+            New-UDTypography `
+                -Text "Action : $($Result.Action)"
+
+            New-UDTypography `
+                -Text "État : $($Result.Status)"
+
+            New-UDTypography `
+                -Text "Message : $($Result.Message)"
+
+            New-UDTypography `
+                -Text "Date : $($Result.Date)"
+        }
+}

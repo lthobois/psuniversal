@@ -1,0 +1,620 @@
+# ============================================================================
+# PowerShell Universal 2026.2.5
+# DESIGN SYSTEM VISUEL - V3
+#
+# Principe :
+# - Afficher de vraies instances des composants PSU.
+# - Afficher les cmdlets utilisées juste sous chaque démonstration.
+# - Les cmdlets auxiliaires sont montrées dans le composant parent.
+# - Pas d'icônes dans la définition New-UDPage (cause d'erreur React observée).
+# ============================================================================
+
+function New-DSCmdlet {
+    param([Parameter(Mandatory)][string]$Text)
+
+    New-UDCard -Content {
+        New-UDTypography -Text $Text -Variant 'caption'
+    }
+}
+
+function New-DSTitle {
+    param(
+        [Parameter(Mandatory)][string]$Title,
+        [string]$Description
+    )
+
+    New-UDTypography -Text $Title -Variant 'h5'
+    if ($Description) {
+        New-UDTypography -Text $Description -Variant 'body2'
+    }
+}
+
+function New-DSSpacer {
+    New-UDTypography -Text ' ' -Variant 'body2'
+}
+
+$Pages = @()
+
+# ============================================================================
+# ACCUEIL
+# ============================================================================
+
+$Pages += New-UDPage -Name 'Accueil' -Url '/' -Content {
+
+    New-UDTypography -Text 'PowerShell Universal Design System' -Variant 'h3'
+    New-UDTypography -Text 'Galerie visuelle des composants disponibles dans PSU 2026.2.5.' -Variant 'subtitle1'
+
+    New-UDAlert -Severity 'info' -Text 'Les composants auxiliaires sont présentés dans leur composant parent. Par exemple New-UDSelectOption est visible dans New-UDSelect.'
+
+    New-UDCard -Title 'Objectif' -Content {
+        New-UDTypography -Text 'Cette App sert de Storybook PSU : rendu réel, variantes et cmdlets correspondantes.'
+    }
+
+    New-DSCmdlet -Text 'New-UDApp | New-UDPage | New-UDCard | New-UDTypography | New-UDAlert'
+}
+
+# ============================================================================
+# TYPOGRAPHIE
+# ============================================================================
+
+$Pages += New-UDPage -Name 'Texte et contenu' -Url '/text' -Content {
+
+    New-UDTypography -Text 'Texte et contenu' -Variant 'h4'
+
+    New-DSTitle -Title 'Typography'
+    New-UDTypography -Text 'h1 - PowerShell Universal' -Variant 'h1'
+    New-UDTypography -Text 'h2 - PowerShell Universal' -Variant 'h2'
+    New-UDTypography -Text 'h3 - PowerShell Universal' -Variant 'h3'
+    New-UDTypography -Text 'h4 - PowerShell Universal' -Variant 'h4'
+    New-UDTypography -Text 'h5 - PowerShell Universal' -Variant 'h5'
+    New-UDTypography -Text 'h6 - PowerShell Universal' -Variant 'h6'
+    New-UDTypography -Text 'subtitle1 - Sous-titre' -Variant 'subtitle1'
+    New-UDTypography -Text 'body1 - Texte standard' -Variant 'body1'
+    New-UDTypography -Text 'body2 - Texte secondaire' -Variant 'body2'
+    New-UDTypography -Text 'caption - Légende' -Variant 'caption'
+    New-DSCmdlet -Text 'New-UDTypography'
+
+    New-DSTitle -Title 'Heading'
+    New-UDHeading -Text 'Titre avec New-UDHeading' -Size 3
+    New-DSCmdlet -Text 'New-UDHeading'
+
+    New-DSTitle -Title 'Paragraph / Span'
+    New-UDParagraph -Content {
+        'Ceci est un paragraphe contenant '
+        New-UDSpan -Content { 'un élément span' }
+        ' dans le texte.'
+    }
+    New-DSCmdlet -Text 'New-UDParagraph | New-UDSpan'
+
+    New-DSTitle -Title 'Markdown'
+    $MarkdownDemo = "### Markdown PSU`n`n- Élément un`n- Élément deux`n- **Texte important**`n`n``Get-Process``"
+    New-UDMarkdown -Markdown $MarkdownDemo
+    New-DSCmdlet -Text 'New-UDMarkdown'
+
+    New-DSTitle -Title 'HTML'
+    New-UDHtml -Markup '<strong>HTML rendu</strong><br/><em>avec New-UDHtml</em>'
+    New-DSCmdlet -Text 'New-UDHtml'
+
+    New-DSTitle -Title 'Element'
+    New-UDElement -Tag 'div' -Content {
+        'DIV créé par New-UDElement'
+    }
+    New-DSCmdlet -Text 'New-UDElement'
+}
+
+# ============================================================================
+# BOUTONS
+# ============================================================================
+
+$Pages += New-UDPage -Name 'Boutons' -Url '/buttons' -Content {
+
+    New-UDTypography -Text 'Boutons et actions' -Variant 'h4'
+
+    New-DSTitle -Title 'Button'
+    New-UDButton -Text 'Contained' -Variant 'contained'
+    New-UDButton -Text 'Outlined' -Variant 'outlined'
+    New-UDButton -Text 'Avec action' -OnClick {
+        Show-UDToast -Message 'Bouton cliqué.'
+    }
+    New-DSCmdlet -Text 'New-UDButton'
+
+    New-DSTitle -Title 'Icon Button'
+    New-UDIconButton -Icon 'Bell' -OnClick {
+        Show-UDToast -Message 'Icon Button'
+    }
+    New-DSCmdlet -Text 'New-UDIconButton | New-UDIcon'
+
+    New-DSTitle -Title 'Floating Action Button'
+    New-UDFloatingActionButton -Icon 'Plus' -OnClick {
+        Show-UDToast -Message 'Floating Action Button'
+    }
+    New-DSCmdlet -Text 'New-UDFloatingActionButton | New-UDIcon'
+
+    New-DSTitle -Title 'Button Group'
+    New-UDButtonGroup -Children {
+        New-UDButtonGroupItem -Text 'Gauche'
+        New-UDButtonGroupItem -Text 'Centre'
+        New-UDButtonGroupItem -Text 'Droite'
+    }
+    New-DSCmdlet -Text 'New-UDButtonGroup | New-UDButtonGroupItem'
+
+    New-DSTitle -Title 'Toggle Button Group'
+    New-UDToggleButtonGroup -Value @('center') -Children {
+        New-UDToggleButton -Children { 'Gauche' }
+        New-UDToggleButton -Children { 'Centre' }
+        New-UDToggleButton -Children { 'Droite' }
+    }
+    New-DSCmdlet -Text 'New-UDToggleButtonGroup | New-UDToggleButton'
+}
+
+# ============================================================================
+# FORMULAIRES 1
+# ============================================================================
+
+$Pages += New-UDPage -Name 'Formulaires' -Url '/forms' -Content {
+
+    New-UDTypography -Text 'Formulaires' -Variant 'h4'
+
+    New-DSTitle -Title 'Textbox'
+    New-UDTextbox -Id 'dsTextbox' -Label 'Nom du serveur' -Placeholder 'SRV-APP-01'
+    New-DSCmdlet -Text 'New-UDTextbox'
+
+    New-DSTitle -Title 'Checkbox'
+    New-UDCheckBox -Id 'dsCheckbox' -Label 'Serveur actif'
+    New-DSCmdlet -Text 'New-UDCheckBox'
+
+    New-DSTitle -Title 'Switch'
+    New-UDSwitch -Id 'dsSwitch' -Checked
+    New-DSCmdlet -Text 'New-UDSwitch'
+
+    New-DSTitle -Title 'Select'
+    New-UDSelect -Id 'dsSelect' -Label 'Environnement' -Option {
+        New-UDSelectOption -Name 'Développement' -Value 'DEV'
+        New-UDSelectOption -Name 'Préproduction' -Value 'PREPROD'
+        New-UDSelectOption -Name 'Production' -Value 'PROD'
+    }
+    New-DSCmdlet -Text 'New-UDSelect | New-UDSelectOption'
+
+    New-DSTitle -Title 'Radio Group'
+    New-UDRadioGroup -Id 'dsRadio' -Value 'PS7' -Content {
+        New-UDRadio -Value 'PS51' -Label 'Windows PowerShell 5.1'
+        New-UDRadio -Value 'PS7' -Label 'PowerShell 7'
+    }
+    New-DSCmdlet -Text 'New-UDRadioGroup | New-UDRadio'
+
+    New-DSTitle -Title 'Slider'
+    New-UDSlider -Id 'dsSlider' -Value 40
+    New-DSCmdlet -Text 'New-UDSlider'
+
+    New-DSTitle -Title 'Rating'
+    New-UDRating -Id 'dsRating' -Value 4
+    New-DSCmdlet -Text 'New-UDRating'
+
+    New-UDButton -Text 'Lire quelques valeurs' -OnClick {
+        $Text = (Get-UDElement -Id 'dsTextbox').value
+        $Check = (Get-UDElement -Id 'dsCheckbox').checked
+        Show-UDToast -Message "Textbox=$Text | Checkbox=$Check"
+    }
+}
+
+# ============================================================================
+# FORMULAIRES 2
+# ============================================================================
+
+$Pages += New-UDPage -Name 'Saisie avancée' -Url '/advanced-inputs' -Content {
+
+    New-UDTypography -Text 'Saisie avancée' -Variant 'h4'
+
+    New-DSTitle -Title 'Autocomplete'
+    New-UDAutocomplete -Id 'dsAuto' -Options @(
+        'PowerShell'
+        'PowerShell Universal'
+        'Windows Server'
+        'Microsoft Azure'
+    )
+    New-DSCmdlet -Text 'New-UDAutocomplete'
+
+    New-DSTitle -Title 'Date Picker'
+    New-UDDatePicker -Id 'dsDate'
+    New-DSCmdlet -Text 'New-UDDatePicker'
+
+    New-DSTitle -Title 'Date Range Picker'
+    New-UDDateRangePicker -Id 'dsDateRange'
+    New-DSCmdlet -Text 'New-UDDateRangePicker'
+
+    New-DSTitle -Title 'Time Picker'
+    New-UDTimePicker -Id 'dsTime'
+    New-DSCmdlet -Text 'New-UDTimePicker'
+
+    New-DSTitle -Title 'Upload'
+    New-UDUpload -Id 'dsUpload' -Text 'Déposer un fichier'
+    New-DSCmdlet -Text 'New-UDUpload'
+
+    New-DSTitle -Title 'Form'
+    New-UDForm -Content {
+        New-UDTextbox -Id 'dsFormName' -Label 'Nom'
+        New-UDTextbox -Id 'dsFormDescription' -Label 'Description'
+    } -OnSubmit {
+        Show-UDToast -Message 'Formulaire soumis.'
+    }
+    New-DSCmdlet -Text 'New-UDForm'
+}
+
+# ============================================================================
+# DATA DISPLAY
+# ============================================================================
+
+$Pages += New-UDPage -Name 'Affichage' -Url '/display' -Content {
+
+    New-UDTypography -Text 'Data Display' -Variant 'h4'
+
+    New-DSTitle -Title 'Alert'
+    New-UDAlert -Severity 'success' -Text 'Succès'
+    New-UDAlert -Severity 'info' -Text 'Information'
+    New-UDAlert -Severity 'warning' -Text 'Attention'
+    New-UDAlert -Severity 'error' -Text 'Erreur'
+    New-DSCmdlet -Text 'New-UDAlert'
+
+    New-DSTitle -Title 'Avatar'
+    New-UDAvatar -Content { 'PS' }
+    New-DSCmdlet -Text 'New-UDAvatar'
+
+    New-DSTitle -Title 'Avatar Group'
+    New-UDAvatarGroup -Content {
+        New-UDAvatar -Content { 'AD' }
+        New-UDAvatar -Content { 'PS' }
+        New-UDAvatar -Content { 'UD' }
+    }
+    New-DSCmdlet -Text 'New-UDAvatarGroup | New-UDAvatar'
+
+    New-DSTitle -Title 'Badge'
+    New-UDBadge -BadgeContent 4 -Content {
+        New-UDIcon -Icon 'Bell'
+    }
+    New-DSCmdlet -Text 'New-UDBadge | New-UDIcon'
+
+    New-DSTitle -Title 'Chip'
+    New-UDChip -Label 'PowerShell'
+    New-UDChip -Label 'Production' -Variant 'outlined'
+    New-UDChip -Label 'Cliquable' -OnClick {
+        Show-UDToast -Message 'Chip cliqué.'
+    }
+    New-DSCmdlet -Text 'New-UDChip'
+
+    New-DSTitle -Title 'Icon'
+    New-UDIcon -Icon 'User' -Size '2x'
+    New-UDIcon -Icon 'Server' -Size '2x'
+    New-UDIcon -Icon 'Database' -Size '2x'
+    New-DSCmdlet -Text 'New-UDIcon'
+
+    New-DSTitle -Title 'Tooltip'
+    New-UDTooltip -TooltipContent {
+        New-UDTypography -Text 'Aide contextuelle'
+    } -Content {
+        New-UDButton -Text 'Survole-moi'
+    }
+    New-DSCmdlet -Text 'New-UDTooltip'
+}
+
+# ============================================================================
+# CARDS
+# ============================================================================
+
+$Pages += New-UDPage -Name 'Cards' -Url '/cards' -Content {
+
+    New-UDTypography -Text 'Cards' -Variant 'h4'
+
+    New-DSTitle -Title 'Card simple'
+    New-UDCard -Title 'Serveur SRV-WEB-01' -Content {
+        New-UDTypography -Text 'Etat : Online'
+        New-UDTypography -Text 'CPU : 17 %'
+    }
+    New-DSCmdlet -Text 'New-UDCard'
+
+    New-DSTitle -Title 'Card avancée'
+
+    $Header = New-UDCardHeader `
+        -Avatar (New-UDAvatar -Content { 'VM' }) `
+        -Title 'SRV-HYPERV-01' `
+        -SubHeader 'Machine virtuelle'
+
+    $Body = New-UDCardBody -Content {
+        New-UDTypography -Text '4 vCPU'
+        New-UDTypography -Text '16 Go RAM'
+        New-UDTypography -Text 'Windows Server'
+    }
+
+    $Footer = New-UDCardFooter -Content {
+        New-UDButton -Text 'Démarrer' -OnClick {
+            Show-UDToast -Message 'Action de démonstration.'
+        }
+        New-UDButton -Text 'Arrêter' -Variant 'outlined'
+    }
+
+    New-UDCard -Header $Header -Body $Body -Footer $Footer
+
+    New-DSCmdlet -Text 'New-UDCard | New-UDCardHeader | New-UDCardBody | New-UDCardFooter | New-UDAvatar'
+}
+
+# ============================================================================
+# LISTES / TREE
+# ============================================================================
+
+$Pages += New-UDPage -Name 'Listes et arbre' -Url '/lists' -Content {
+
+    New-UDTypography -Text 'Listes et arbres' -Variant 'h4'
+
+    New-DSTitle -Title 'List'
+    New-UDList -Content {
+        New-UDListItem -Label 'Domain Controllers' -SubTitle '2 serveurs'
+        New-UDListItem -Label 'Serveurs Web' -SubTitle '5 serveurs'
+        New-UDListItem -Label 'Bases SQL' -SubTitle '3 instances'
+    }
+    New-DSCmdlet -Text 'New-UDList | New-UDListItem'
+
+    New-DSTitle -Title 'Tree View'
+    New-UDTreeView -Node {
+        New-UDTreeNode -Name 'Infrastructure' -Children {
+            New-UDTreeNode -Name 'Active Directory'
+            New-UDTreeNode -Name 'Hyper-V'
+            New-UDTreeNode -Name 'Réseau'
+        }
+        New-UDTreeNode -Name 'Applications' -Children {
+            New-UDTreeNode -Name 'PowerShell Universal'
+            New-UDTreeNode -Name 'SQL Server'
+        }
+    }
+    New-DSCmdlet -Text 'New-UDTreeView | New-UDTreeNode'
+
+    New-DSTitle -Title 'Expansion Panel'
+    New-UDExpansionPanelGroup -Children {
+        New-UDExpansionPanel -Title 'Serveurs' -Children {
+            New-UDTypography -Text 'Contenu du panneau Serveurs'
+        }
+        New-UDExpansionPanel -Title 'Utilisateurs' -Children {
+            New-UDTypography -Text 'Contenu du panneau Utilisateurs'
+        }
+    }
+    New-DSCmdlet -Text 'New-UDExpansionPanelGroup | New-UDExpansionPanel'
+}
+
+# ============================================================================
+# NAVIGATION
+# ============================================================================
+
+$Pages += New-UDPage -Name 'Navigation' -Url '/navigation' -Content {
+
+    New-UDTypography -Text 'Navigation' -Variant 'h4'
+
+    New-DSTitle -Title 'Link'
+    New-UDLink -Text 'Retour accueil' -Url '/'
+    New-DSCmdlet -Text 'New-UDLink'
+
+    New-DSTitle -Title 'Breadcrumbs'
+    New-UDBreadcrumbs -Children {
+        New-UDLink -Text 'Accueil' -Url '/'
+        New-UDLink -Text 'Navigation' -Url '/navigation'
+    }
+    New-DSCmdlet -Text 'New-UDBreadcrumbs | New-UDLink'
+
+    New-DSTitle -Title 'Tabs'
+    New-UDTabs -Tabs {
+        New-UDTab -Text 'Windows' -Content {
+            New-UDTypography -Text 'Contenu Windows'
+        }
+        New-UDTab -Text 'Linux' -Content {
+            New-UDTypography -Text 'Contenu Linux'
+        }
+        New-UDTab -Text 'Cloud' -Content {
+            New-UDTypography -Text 'Contenu Cloud'
+        }
+    }
+    New-DSCmdlet -Text 'New-UDTabs | New-UDTab'
+
+    New-DSTitle -Title 'Stepper'
+    New-UDStepper -Children {
+        New-UDStep -Label 'Etape 1' -OnLoad {
+            New-UDTypography -Text 'Contenu de etape 1'
+        }
+        New-UDStep -Label 'Etape 2' -OnLoad {
+            New-UDTypography -Text 'Contenu de etape 2'
+        }
+        New-UDStep -Label 'Etape 3' -OnLoad {
+            New-UDTypography -Text 'Contenu de etape 3'
+        }
+    }
+    New-DSCmdlet -Text 'New-UDStepper | New-UDStep'
+
+    New-DSTitle -Title 'Menu'
+    New-UDMenu -Text 'Actions' -Children {
+        New-UDMenuItem -Text 'Modifier'
+        New-UDMenuItem -Text 'Dupliquer'
+        New-UDMenuItem -Text 'Supprimer'
+    }
+    New-DSCmdlet -Text 'New-UDMenu | New-UDMenuItem'
+}
+
+# ============================================================================
+# LAYOUT
+# ============================================================================
+
+$Pages += New-UDPage -Name 'Layout' -Url '/layout' -Content {
+
+    New-UDTypography -Text 'Layout' -Variant 'h4'
+
+    New-DSTitle -Title 'Container'
+    New-UDContainer -Children {
+        New-UDCard -Title 'Dans un Container' -Content {
+            New-UDTypography -Text 'Le container limite et organise la largeur du contenu.'
+        }
+    }
+    New-DSCmdlet -Text 'New-UDContainer'
+
+    New-DSTitle -Title 'Row / Column'
+    New-UDRow -Columns {
+        New-UDColumn -SmallSize 4 -Content {
+            New-UDCard -Title 'Colonne 1' -Content { '4/12' }
+        }
+        New-UDColumn -SmallSize 4 -Content {
+            New-UDCard -Title 'Colonne 2' -Content { '4/12' }
+        }
+        New-UDColumn -SmallSize 4 -Content {
+            New-UDCard -Title 'Colonne 3' -Content { '4/12' }
+        }
+    }
+    New-DSCmdlet -Text 'New-UDRow | New-UDColumn'
+
+    New-DSTitle -Title 'Paper'
+    New-UDPaper -Elevation 3 -Children {
+        New-UDTypography -Text 'Surface Paper avec élévation.'
+    }
+    New-DSCmdlet -Text 'New-UDPaper'
+
+    New-DSTitle -Title 'Divider'
+    New-UDTypography -Text 'Au-dessus du Divider'
+    New-UDDivider
+    New-UDTypography -Text 'En dessous du Divider'
+    New-DSCmdlet -Text 'New-UDDivider'
+}
+
+# ============================================================================
+# FEEDBACK
+# ============================================================================
+
+$Pages += New-UDPage -Name 'Feedback' -Url '/feedback' -Content {
+
+    New-UDTypography -Text 'Feedback et états' -Variant 'h4'
+
+    New-DSTitle -Title 'Progress'
+    New-UDProgress
+    New-DSCmdlet -Text 'New-UDProgress'
+
+    New-DSTitle -Title 'Skeleton'
+    New-UDSkeleton -Variant 'text'
+    New-UDSkeleton -Variant 'rect' -Height 80
+    New-DSCmdlet -Text 'New-UDSkeleton'
+
+    New-DSTitle -Title 'Backdrop'
+    New-UDButton -Text 'Afficher Backdrop' -OnClick {
+        Show-UDToast -Message 'Le Backdrop est présenté séparément pour éviter de bloquer cette galerie.'
+    }
+    New-DSCmdlet -Text 'New-UDBackdrop'
+
+    New-DSTitle -Title 'Dynamic'
+    New-UDButton -Text 'Rafraîchir' -OnClick {
+        Sync-UDElement -Id 'dsDynamic'
+    }
+    New-UDDynamic -Id 'dsDynamic' -Content {
+        New-UDTypography -Text "Rendu dynamique : $(Get-Date -Format 'HH:mm:ss')"
+    }
+    New-DSCmdlet -Text 'New-UDDynamic | Sync-UDElement'
+
+    New-DSTitle -Title 'Transition'
+    New-UDTransition -Fade -In -Children {
+        New-UDCard -Title 'Transition' -Content {
+            New-UDTypography -Text 'Contenu dans New-UDTransition'
+        }
+    }
+    New-DSCmdlet -Text 'New-UDTransition'
+}
+
+# ============================================================================
+# TABLE
+# ============================================================================
+
+$Pages += New-UDPage -Name 'Tables' -Url '/tables' -Content {
+
+    New-UDTypography -Text 'Tables et DataGrid' -Variant 'h4'
+
+    $Servers = @(
+        [pscustomobject]@{ Name = 'SRV-DC-01'; Role = 'AD DS'; Status = 'Online'; CPU = 12 }
+        [pscustomobject]@{ Name = 'SRV-WEB-01'; Role = 'Web'; Status = 'Online'; CPU = 27 }
+        [pscustomobject]@{ Name = 'SRV-SQL-01'; Role = 'SQL'; Status = 'Maintenance'; CPU = 8 }
+        [pscustomobject]@{ Name = 'SRV-PSU-01'; Role = 'PSU'; Status = 'Online'; CPU = 16 }
+    )
+
+    New-DSTitle -Title 'Table'
+    New-UDTable -Data $Servers -Columns @(
+        New-UDTableColumn -Property 'Name' -Title 'Serveur'
+        New-UDTableColumn -Property 'Role' -Title 'Rôle'
+        New-UDTableColumn -Property 'Status' -Title 'Etat'
+        New-UDTableColumn -Property 'CPU' -Title 'CPU %'
+    ) -ShowSearch -ShowPagination
+    New-DSCmdlet -Text 'New-UDTable | New-UDTableColumn'
+
+    New-DSTitle -Title 'Data Grid'
+    New-UDDataGrid -LoadRows {
+        $Servers | Out-UDDataGridData -Context $EventData
+    } -Columns @(
+        New-UDDataGridColumn -Field 'Name' -HeaderName 'Serveur'
+        New-UDDataGridColumn -Field 'Role' -HeaderName 'Rôle'
+        New-UDDataGridColumn -Field 'Status' -HeaderName 'Etat'
+        New-UDDataGridColumn -Field 'CPU' -HeaderName 'CPU'
+    ) -AutoHeight $true
+    New-DSCmdlet -Text 'New-UDDataGrid | New-UDDataGridColumn | Out-UDDataGridData'
+}
+
+# ============================================================================
+# MEDIA
+# ============================================================================
+
+$Pages += New-UDPage -Name 'Média' -Url '/media' -Content {
+
+    New-UDTypography -Text 'Média' -Variant 'h4'
+
+    New-DSTitle -Title 'Image'
+    New-UDImage -Url 'https://www.avaedos.com/images/avaedos/layout/header.png'
+    New-DSCmdlet -Text 'New-UDImage'
+
+    New-DSTitle -Title 'IFrame'
+    New-UDAlert -Severity 'info' -Text 'New-UDIFrame est installé, mais sa signature exacte n était pas incluse dans l inventaire fourni. Exemple différé pour éviter une erreur de rendu.'
+    New-DSCmdlet -Text 'New-UDIFrame'
+}
+
+# ============================================================================
+# GRAPHIQUES
+# ============================================================================
+
+$Pages += New-UDPage -Name 'Graphiques' -Url '/charts' -Content {
+
+    New-UDTypography -Text 'Graphiques' -Variant 'h4'
+
+    New-DSTitle -Title 'Chart.js'
+    $ChartData = @(
+        [pscustomobject]@{ Month = 'Jan'; Value = 20 }
+        [pscustomobject]@{ Month = 'Feb'; Value = 34 }
+        [pscustomobject]@{ Month = 'Mar'; Value = 28 }
+        [pscustomobject]@{ Month = 'Apr'; Value = 47 }
+    )
+
+    New-UDChartJS -Type 'bar' -Data $ChartData -DataProperty 'Value' -LabelProperty 'Month'
+    New-DSCmdlet -Text 'New-UDChartJS'
+
+    New-DSTitle -Title 'Gauge'
+    New-UDGauge -Value 67
+    New-DSCmdlet -Text 'New-UDGauge'
+
+    New-DSTitle -Title 'Sparkline'
+    New-UDSparkline -Data @(12, 18, 14, 25, 23, 31, 28)
+    New-DSCmdlet -Text 'New-UDSparkline'
+}
+
+# ============================================================================
+# MAP
+# ============================================================================
+
+$Pages += New-UDPage -Name 'Carte' -Url '/map' -Content {
+
+    New-UDTypography -Text 'Cartographie' -Variant 'h4'
+
+    New-DSTitle -Title 'Map + Raster Layer + Marker + Popup'
+
+    New-UDMap -Content {
+        New-UDMapRasterLayer -TileServer 'https://tile.openstreetmap.org/{z}/{x}/{y}.png' -Attribution 'OpenStreetMap'
+        New-UDMapMarker -Latitude 48.8566 -Longitude 2.3522
+    } -Latitude 48.8566 -Longitude 2.3522 -Zoom 11 -Height '500px'
+
+    New-DSCmdlet -Text 'New-UDMap | New-UDMapRasterLayer | New-UDMapMarker'
+}
+
+New-UDApp -Title 'PSU Design System' -Pages $Pages

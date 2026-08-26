@@ -1,0 +1,7 @@
+DemoGlobalMessage
+Scope : Global
+Valeur : Je suis une variable globale
+
+DemoScriptMessage
+Scope : Script
+Valeur : Je suis une variable limitée au script

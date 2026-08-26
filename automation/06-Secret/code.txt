@@ -1,0 +1,15 @@
+$ApiKey = $Secret:DemoApiKey
+
+if ([string]::IsNullOrWhiteSpace($ApiKey)) {
+    throw "Le secret DemoApiKey n'est pas disponible."
+}
+
+Write-Host "Secret récupéré avec succès."
+
+# Ne jamais faire ceci :
+# Write-Host $ApiKey
+
+[PSCustomObject]@{
+    SecretAvailable = $true
+    SecretLength    = $ApiKey.Length
+}

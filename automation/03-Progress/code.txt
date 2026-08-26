@@ -1,0 +1,14 @@
+param(
+    [int]$Steps = 5
+)
+
+Write-Host "Démarrage"
+
+for ($i = 1; $i -le $Steps; $i++) {
+
+    Write-Host "Traitement étape $i / $Steps"
+
+    Start-Sleep -Seconds 2
+}
+
+Write-Host "Traitement terminé"
