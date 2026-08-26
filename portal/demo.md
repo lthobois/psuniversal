@@ -6,11 +6,11 @@ Avec des composants simples et documentés du Portal : `Button`, `Alert`, `Dynam
 
 Crée ces **3 pages** :
 
-| Page             | Usage                     | Rôle                        |
-| ---------------- | ------------------------- | --------------------------- |
-| `Accueil`        | Vue générale du portail   | Tous                        |
-| `Exploitation`   | Diagnostic du serveur PSU | `Operator`, `Administrator` |
-| `Administration` | Actions sensibles         | `Administrator`             |
+| Page             | Usage                     |
+| ---------------- | ------------------------- |
+| `Accueil`        | Vue générale du portail   |
+| `Exploitation`   | Diagnostic du serveur PSU |
+| `Administration` | Actions sensibles         |
 
 Et ces **6 widgets** :
 
